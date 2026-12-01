@@ -16,11 +16,11 @@ baseline_model:
   EPOCHS: 30
   WEIGHTS: imagenet
   LEARNING_RATE: 0.00001
-  PATIENCE: 5
+  PATIENCE: 10
   HEAD_TYPE: gap
   DROPOUT_RATE: 0.3
   UNFREEZE_FROM_LAYER: block4_conv1
-  SEED: 123
+  SEED: 49
 
 
 # data augmentation

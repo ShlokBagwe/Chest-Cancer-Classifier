@@ -75,6 +75,63 @@
         .spinner-border {
             display: none;
         }
+        .uncertain-alert {
+            display: none;
+            background-color: #fff8e6;
+            border: 1px solid #e6d3a3;
+            color: #6c5318;
+            border-radius: 8px;
+            padding: 8px 14px;
+            font-size: 0.9rem;
+            margin: 0 auto 14px;
+            max-width: 520px;
+        }
+        .prob-list {
+            max-width: 520px;
+            margin: 0 auto;
+        }
+        .prob-row {
+            padding: 8px 12px;
+            border-radius: 8px;
+            margin-bottom: 8px;
+            background-color: #ffffff;
+            border: 1px solid #e9ecef;
+        }
+        .prob-row.prob-top {
+            background-color: #eef3fb;
+            border-color: #b8cce8;
+        }
+        .prob-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.92rem;
+            margin-bottom: 5px;
+            color: #5c6670;
+        }
+        .prob-row.prob-top .prob-header {
+            font-weight: 700;
+            color: #1e3c72;
+        }
+        .prob-name {
+            text-transform: capitalize;
+        }
+        .prob-track {
+            width: 100%;
+            height: 10px;
+            background-color: #e9ecef;
+            border-radius: 6px;
+            overflow: hidden;
+        }
+        .prob-fill {
+            height: 100%;
+            background-color: #adb5bd;
+            border-radius: 6px;
+            transition: width 0.35s ease;
+        }
+        .prob-row.prob-top .prob-fill {
+            background-color: #2a5298;
+        }
     </style>
 </head>
 <body>
@@ -122,8 +179,19 @@
 
                     <!-- Result Box -->
                     <div class="result-box mt-4 bg-light border" id="resultBox">
-                        <h5 class="text-secondary mb-2">Diagnosis Result:</h5>
-                        <div id="resultBadge" class="badge badge-prediction bg-success">Normal</div>
+                        <h5 class="text-secondary mb-2">Prediction Result:</h5>
+                        <div id="resultBadge" class="badge badge-prediction bg-success mb-3">Normal</div>
+
+                        <div class="uncertain-alert" id="uncertainWarning">
+                            <i class="fa-solid fa-circle-exclamation me-1"></i>
+                            Top two classes are close. Manual review recommended.
+                        </div>
+
+                        <div class="prob-list text-start" id="probBars"></div>
+
+                        <p class="text-muted small mt-3 mb-0 border-top pt-2">
+                            This is a decision-support tool, not a diagnosis.
+                        </p>
                     </div>
                 </div>
 
@@ -149,6 +217,8 @@
         const resetBtn = document.getElementById('resetBtn');
         const resultBox = document.getElementById('resultBox');
         const resultBadge = document.getElementById('resultBadge');
+        const uncertainWarning = document.getElementById('uncertainWarning');
+        const probBars = document.getElementById('probBars');
         const spinner = document.querySelector('.spinner-border');
         const loadingText = document.getElementById('loadingText');
 
@@ -186,6 +256,8 @@
                 predictBtn.disabled = false;
                 resetBtn.style.display = 'inline-block';
                 resultBox.style.display = 'none';
+                uncertainWarning.style.display = 'none';
+                probBars.innerHTML = '';
             };
             reader.readAsDataURL(file);
         }
@@ -197,8 +269,46 @@
             predictBtn.disabled = true;
             resetBtn.style.display = 'none';
             resultBox.style.display = 'none';
+            uncertainWarning.style.display = 'none';
+            probBars.innerHTML = '';
             base64Image = "";
         });
+
+        function renderProbabilityBars(probabilities) {
+            probBars.innerHTML = '';
+            if (!probabilities || typeof probabilities !== 'object') return;
+
+            const sortedEntries = Object.entries(probabilities).sort((a, b) => b[1] - a[1]);
+            sortedEntries.forEach(([clsName, pct], idx) => {
+                const row = document.createElement('div');
+                row.className = idx === 0 ? 'prob-row prob-top' : 'prob-row';
+
+                const header = document.createElement('div');
+                header.className = 'prob-header';
+
+                const nameSpan = document.createElement('span');
+                nameSpan.className = 'prob-name';
+                nameSpan.textContent = clsName.replace(/_/g, ' ');
+
+                const pctSpan = document.createElement('span');
+                pctSpan.textContent = `${Number(pct).toFixed(1)}%`;
+
+                header.appendChild(nameSpan);
+                header.appendChild(pctSpan);
+
+                const track = document.createElement('div');
+                track.className = 'prob-track';
+
+                const fill = document.createElement('div');
+                fill.className = 'prob-fill';
+                fill.style.width = `${Math.max(0, Math.min(100, Number(pct)))}%`;
+
+                track.appendChild(fill);
+                row.appendChild(header);
+                row.appendChild(track);
+                probBars.appendChild(row);
+            });
+        }
 
         predictBtn.addEventListener('click', function() {
             if (!base64Image) return;
@@ -207,6 +317,7 @@
             spinner.style.display = 'inline-block';
             loadingText.style.display = 'block';
             resultBox.style.display = 'none';
+            uncertainWarning.style.display = 'none';
 
             fetch('/predict', {
                 method: 'POST',
@@ -221,14 +332,22 @@
                 loadingText.style.display = 'none';
                 predictBtn.disabled = false;
 
-                const prediction = (data && data[0] && data[0].image) ? data[0].image : "Unknown";
-                resultBadge.innerText = prediction.replace('_', ' ');
+                if (data.error) {
+                    alert(data.error);
+                    return;
+                }
+
+                const prediction = data.label || "Unknown";
+                resultBadge.textContent = prediction.replace(/_/g, ' ');
 
                 if (prediction.toLowerCase() === 'normal') {
-                    resultBadge.className = 'badge badge-prediction bg-success';
+                    resultBadge.className = 'badge badge-prediction bg-success mb-3';
                 } else {
-                    resultBadge.className = 'badge badge-prediction bg-danger';
+                    resultBadge.className = 'badge badge-prediction bg-danger mb-3';
                 }
+
+                uncertainWarning.style.display = data.uncertain ? 'block' : 'none';
+                renderProbabilityBars(data.probabilities);
 
                 resultBox.style.display = 'block';
             })

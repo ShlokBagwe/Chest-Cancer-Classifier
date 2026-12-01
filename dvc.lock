@@ -65,7 +65,7 @@ stages:
         - 3
         baseline_model.INCLUDE_TOP: false
         baseline_model.LEARNING_RATE: 1e-05
-        baseline_model.SEED: 123
+        baseline_model.SEED: 49
         baseline_model.UNFREEZE_FROM_LAYER: block4_conv1
         baseline_model.WEIGHTS: imagenet
     outs:
@@ -75,14 +75,14 @@ stages:
       size: 58926616
     - path: artifacts/base_line_model/updated_base_model.h5
       hash: md5
-      md5: 2919d07d029558878948a3a4f36c8d4c
+      md5: 2e9795b80c9365e5ae8a4114a727c418
       size: 58958424
   model_trainer:
     cmd: python src/ChestCancer/pipeline/stage_04_model_trainer.py
     deps:
     - path: artifacts/base_line_model/updated_base_model.h5
       hash: md5
-      md5: 2919d07d029558878948a3a4f36c8d4c
+      md5: 2e9795b80c9365e5ae8a4114a727c418
       size: 58958424
     - path: artifacts/data_preparation/prepared
       hash: md5
@@ -106,8 +106,8 @@ stages:
         - 224
         - 3
         baseline_model.LEARNING_RATE: 1e-05
-        baseline_model.PATIENCE: 5
-        baseline_model.SEED: 123
+        baseline_model.PATIENCE: 10
+        baseline_model.SEED: 49
         class_weights.ENABLE: true
         class_weights.MODE: manual
         data_augmentation.BRIGHTNESS_RANGE:
@@ -127,7 +127,7 @@ stages:
     outs:
     - path: artifacts/training/model.h5
       hash: md5
-      md5: 0b95101ad246852354f342371b22d8f1
+      md5: 5c0b0d0ae30301521905ddc4861b4bdd
       size: 162821416
   evaluation:
     cmd: python src/ChestCancer/pipeline/stage_05_evaluation.py
@@ -139,7 +139,7 @@ stages:
       nfiles: 847
     - path: artifacts/training/model.h5
       hash: md5
-      md5: 0b95101ad246852354f342371b22d8f1
+      md5: 5c0b0d0ae30301521905ddc4861b4bdd
       size: 162821416
     - path: config/config.yaml
       hash: md5
@@ -159,5 +159,5 @@ stages:
     outs:
     - path: scores.json
       hash: md5
-      md5: d32ed6519478ea02abf09ee54fc62153
-      size: 1259
+      md5: e6ddac3cba176289fd70a4490d447e82
+      size: 1260

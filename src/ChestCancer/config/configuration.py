@@ -133,7 +133,7 @@ class ConfigManager():
             combined_params["WIDTH_SHIFT_RANGE"] = aug.get("WIDTH_SHIFT_RANGE", 0.2)
             combined_params["HEIGHT_SHIFT_RANGE"] = aug.get("HEIGHT_SHIFT_RANGE", 0.2)
             combined_params["SHEAR_RANGE"] = aug.get("SHEAR_RANGE", 0.2)
-            combined_params["BRIGHTNESS_RANGE"] = aug.get("BRIGHTNESS_RANGE", [0.8, 1.2])
+            combined_params["BRIGHTNESS_RANGE"] = list(aug.get("BRIGHTNESS_RANGE", [0.8, 1.2]))
             combined_params["FILL_MODE"] = aug.get("FILL_MODE", "nearest")
             combined_params["aug_enable"] = aug.get("ENABLE", True)
         if hasattr(self.param, "class_weights"):
@@ -141,6 +141,7 @@ class ConfigManager():
             combined_params["cw_enable"] = cw.get("ENABLE", False)
             combined_params["cw_mode"] = cw.get("MODE", "manual")
             if "CUSTOM_WEIGHTS" in cw:
+                combined_params["CUSTOM_WEIGHTS"] = dict(cw.CUSTOM_WEIGHTS)
                 combined_params["CLASS_WEIGHTS"] = dict(cw.CUSTOM_WEIGHTS)
         if hasattr(self.param, "reduce_lr"):
             rlr = self.param.reduce_lr

@@ -1,4 +1,6 @@
 import os
+os.environ.setdefault("TF_GPU_ALLOCATOR", "cuda_malloc_async")
+
 from flask import Flask, request, jsonify, render_template
 from flask_cors import CORS, cross_origin
 
@@ -18,6 +20,10 @@ class ClientApp:
         self.classifier = PredictPipeline(self.filename)
 
 
+# Load and warm up model once at app startup
+clApp = ClientApp()
+
+
 @app.route("/", methods=['GET'])
 @cross_origin()
 def home():
@@ -34,8 +40,9 @@ def trainRoute():
 @app.route("/predict", methods=['POST'])
 @cross_origin()
 def predictRoute():
-    if request.json and 'image' in request.json:
-        image = request.json['image']
+    json_data = request.get_json(silent=True)
+    if json_data and 'image' in json_data:
+        image = json_data['image']
         decodeImage(image, clApp.filename)
     elif 'file' in request.files:
         file = request.files['file']
@@ -47,10 +54,13 @@ def predictRoute():
         return jsonify({"error": "No image provided"}), 400
 
     result = clApp.classifier.predict()
-    return jsonify(result)
+    return jsonify({
+        "label": result["label"],
+        "probabilities": result["probabilities"],
+        "uncertain": result["uncertain"],
+    })
 
 
 if __name__ == "__main__":
-    clApp = ClientApp()
     app.run(host='0.0.0.0', port=8080)
 
