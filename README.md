@@ -15,10 +15,9 @@ The `artifacts/` directory is not stored in git. Before running the Flask app on
 ```bash
 mkdir -p artifacts/training/best_model
 curl -L -o artifacts/training/best_model/model_v4.h5 \
-  https://github.com/ShlokBagwe/Chest-Cancer-Classifier/releases/download/<release-tag>/model_v4.h5
+  https://github.com/ShlokBagwe/Chest-Cancer-Classifier/releases/download/v1.0/model_v4.h5
 ```
 
-Replace `<release-tag>` with the published release tag containing `model_v4.h5`.
 (If you retrain from scratch on a fresh clone instead, `archive_if_best()` will start archiving at `model_v1.h5`, not `model_v4.h5`.)
 
 ## Run the Flask App
