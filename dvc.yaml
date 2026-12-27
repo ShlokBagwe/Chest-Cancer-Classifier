@@ -3,6 +3,7 @@ stages:
     cmd: python src/ChestCancer/pipeline/stage_01_data_ingestion.py
     deps:
       - src/ChestCancer/pipeline/stage_01_data_ingestion.py
+      - src/ChestCancer/components/data_ingestion.py
       - config/config.yaml
     outs:
       - artifacts/data_ingestion/data.zip
@@ -11,6 +12,7 @@ stages:
     cmd: python src/ChestCancer/pipeline/stage_02_data_preparation.py
     deps:
       - src/ChestCancer/pipeline/stage_02_data_preparation.py
+      - src/ChestCancer/components/data_preparation.py
       - config/config.yaml
       - artifacts/data_ingestion/data.zip
     params:
@@ -22,6 +24,7 @@ stages:
     cmd: python src/ChestCancer/pipeline/stage_03_baseline_model.py
     deps:
       - src/ChestCancer/pipeline/stage_03_baseline_model.py
+      - src/ChestCancer/components/prepare_baseline_model.py
       - config/config.yaml
     params:
       - baseline_model.IMAGE_SIZE
@@ -41,6 +44,7 @@ stages:
     cmd: python src/ChestCancer/pipeline/stage_04_model_trainer.py
     deps:
       - src/ChestCancer/pipeline/stage_04_model_trainer.py
+      - src/ChestCancer/components/model_trainer.py
       - config/config.yaml
       - artifacts/data_preparation/prepared
       - artifacts/base_line_model/updated_base_model.h5
@@ -61,10 +65,12 @@ stages:
       - data_augmentation.BRIGHTNESS_RANGE
       - class_weights.ENABLE
       - class_weights.MODE
+      - class_weights.CUSTOM_WEIGHTS
       - reduce_lr.ENABLE
       - reduce_lr.FACTOR
       - reduce_lr.PATIENCE
       - reduce_lr.MIN_LR
+      - reduce_lr.MIN_DELTA
     outs:
       - artifacts/training/model.h5
 
@@ -72,6 +78,7 @@ stages:
     cmd: python src/ChestCancer/pipeline/stage_05_evaluation.py
     deps:
       - src/ChestCancer/pipeline/stage_05_evaluation.py
+      - src/ChestCancer/components/evaluation.py
       - config/config.yaml
       - artifacts/data_preparation/prepared
       - artifacts/training/model.h5

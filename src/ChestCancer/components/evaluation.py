@@ -12,9 +12,6 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from sklearn.metrics import classification_report, confusion_matrix, ConfusionMatrixDisplay
 
-import dagshub
-import mlflow
-import mlflow.keras
 from tensorflow.keras.preprocessing.image import ImageDataGenerator
 from tensorflow.keras.applications.vgg16 import preprocess_input
 
@@ -294,6 +291,10 @@ class Evaluation:
 
     def log_into_mlflow(self):
         """Log parameters, metrics, artifacts, and trained model into MLflow / DagsHub."""
+        import dagshub
+        import mlflow
+        import mlflow.keras
+
         dagshub.init(repo_owner="shlokbagwe.tech", repo_name="Chest-Cancer-Classifier", mlflow=True)
 
         mlflow.set_registry_uri(self.config.mlflow_uri)

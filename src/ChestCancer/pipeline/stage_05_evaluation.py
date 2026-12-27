@@ -27,7 +27,10 @@ class EvaluationPipeline:
         eval_config = config.get_evaluation_config()
         evaluation = Evaluation(eval_config)
         evaluation.evaluation()
-        evaluation.log_into_mlflow()
+        if os.getenv("ENABLE_MLFLOW", "false").lower() in ("1", "true", "yes"):
+            evaluation.log_into_mlflow()
+        else:
+            logger.info("MLflow/DagsHub logging skipped (set ENABLE_MLFLOW=true to enable).")
 
 
 if __name__ == "__main__":

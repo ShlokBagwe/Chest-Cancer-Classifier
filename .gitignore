@@ -5,4 +5,6 @@ model/
 inputImage.jpg
 *.pyc
 __pycache__/
-
+*.egg-info/
+logs/
+research/logs/
